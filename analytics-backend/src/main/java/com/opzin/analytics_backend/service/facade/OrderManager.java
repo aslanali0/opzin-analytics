@@ -1,6 +1,7 @@
 package com.opzin.analytics_backend.service.facade;
 
 import com.opzin.analytics_backend.dto.SaleRequest;
+import com.opzin.analytics_backend.dto.SaleResponse;
 import com.opzin.analytics_backend.model.Customer;
 import com.opzin.analytics_backend.model.Product;
 import com.opzin.analytics_backend.model.Sale;
@@ -10,6 +11,8 @@ import com.opzin.analytics_backend.repository.UserRepository;
 import com.opzin.analytics_backend.service.crud.*;
 import com.opzin.analytics_backend.service.factory.OrderFactory;
 import lombok.RequiredArgsConstructor;
+
+import java.util.List;
 
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -48,4 +51,34 @@ public class OrderManager {
 
     return saleRepository.save(sale);
   }
+
+  @Transactional(readOnly = true)
+  public List<SaleResponse> getAllSales() {
+    List<Sale> sales = saleRepository.findAll();
+    return sales.stream().map(sale -> SaleResponse.builder()
+        .id(sale.getId())
+        .productName(sale.getProduct().getName())
+        .customerName(sale.getCustomer().getName())
+        .totalAmount(sale.getTotalAmount())
+        .createdAt(sale.getCreatedAt())
+        .build())
+        .toList();
+  }
+
+  @Transactional(readOnly = true)
+  public SaleResponse getSaleById(Long id) {
+    Sale sale = saleRepository.findById(id)
+        .orElseThrow(() -> new RuntimeException("Sale not found!"));
+    return SaleResponse.builder()
+        .id(sale.getId())
+        .productName(sale.getProduct().getName())
+        .category(sale.getProduct().getCategory())
+        .customerName(sale.getCustomer().getName())
+        .customerId(sale.getCustomer().getId())
+        .processedBy(sale.getProcessedBy().getUsername())
+        .totalAmount(sale.getTotalAmount())
+        .createdAt(sale.getCreatedAt())
+        .build();
+  }
+
 }

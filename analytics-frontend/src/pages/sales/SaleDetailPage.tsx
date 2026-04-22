@@ -1,0 +1,250 @@
+import { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import {
+  ArrowLeft,
+  ShoppingBag,
+  User,
+  Calendar,
+  CreditCard,
+  Hash,
+  UserCog,
+  CheckCircle2,
+  AlertCircle,
+} from "lucide-react";
+import { salesApi } from "../../api/sales.api";
+import type { Sale } from "../../types/sale";
+
+function InfoRow({
+  icon,
+  label,
+  value,
+  accent = false,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: React.ReactNode;
+  accent?: boolean;
+}) {
+  return (
+    <div className="flex items-center justify-between py-3 border-b border-slate-50 last:border-0">
+      <div className="flex items-center gap-2 text-sm text-slate-400">
+        {icon}
+        {label}
+      </div>
+      <span
+        className={`text-sm font-semibold ${
+          accent ? "text-emerald-600" : "text-slate-800"
+        }`}
+      >
+        {value}
+      </span>
+    </div>
+  );
+}
+
+export default function SaleDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+
+  const [sale, setSale] = useState<Sale | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    const fetch = async () => {
+      setLoading(true);
+      setError(false);
+      try {
+        const data = await salesApi.getSaleById(Number(id));
+        setSale(data);
+      } catch {
+        setError(true);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (id) fetch();
+  }, [id]);
+
+  /* ---- Loading State ---- */
+  if (loading)
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-3">
+        <div
+          className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin"
+          style={{ borderColor: "#6366f1 transparent #6366f1 #6366f1" }}
+        />
+        <p className="text-sm text-slate-400">Loading sale details...</p>
+      </div>
+    );
+
+  /* ---- Error State ---- */
+  if (error || !sale)
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-4">
+        <div className="h-14 w-14 rounded-2xl bg-red-50 flex items-center justify-center">
+          <AlertCircle size={26} className="text-red-400" />
+        </div>
+        <p className="text-sm font-semibold text-slate-600">
+          Sale not found or an error occurred.
+        </p>
+        <button
+          onClick={() => navigate(-1)}
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white"
+          style={{ background: "linear-gradient(135deg, #6366f1, #7c3aed)" }}
+        >
+          <ArrowLeft size={15} />
+          Go Back
+        </button>
+      </div>
+    );
+
+  /* ---- Data Formatting ---- */
+  const formattedDate = sale.createdAt
+    ? new Date(sale.createdAt).toLocaleDateString("en-US", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "—";
+
+  const formattedTime = sale.createdAt
+    ? new Date(sale.createdAt).toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : null;
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      {/* Topbar */}
+      <div className="bg-white border-b border-slate-100 px-6 py-4">
+        <div className="max-w-2xl mx-auto flex items-center justify-between">
+          <button
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-slate-800 transition-colors"
+          >
+            <ArrowLeft size={16} />
+            Back to Sales
+          </button>
+
+          <span className="text-xs font-semibold text-slate-400 uppercase tracking-widest">
+            Transaction #{sale.id}
+          </span>
+        </div>
+      </div>
+
+      <main className="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-5">
+        {/* Main Status Card */}
+        <div
+          className="rounded-2xl p-6 text-white"
+          style={{ background: "linear-gradient(135deg, #6366f1, #7c3aed)" }}
+        >
+          <div className="flex items-start justify-between mb-6">
+            <div className="h-12 w-12 rounded-xl bg-white/20 flex items-center justify-center">
+              <ShoppingBag size={22} className="text-white" />
+            </div>
+            <div className="flex items-center gap-1.5 bg-white/20 px-3 py-1.5 rounded-full">
+              <CheckCircle2 size={13} />
+              <span className="text-xs font-semibold">Completed</span>
+            </div>
+          </div>
+
+          <p className="text-white/60 text-xs font-semibold uppercase tracking-widest mb-1">
+            Total Amount
+          </p>
+          <p className="text-4xl font-bold tracking-tight mb-4">
+            ${sale.totalAmount?.toLocaleString("en-US")}
+          </p>
+
+          <div className="flex items-center gap-4 text-white/70 text-xs">
+            <span className="flex items-center gap-1">
+              <Calendar size={12} />
+              {formattedDate}
+            </span>
+            {formattedTime && <span>{formattedTime}</span>}
+          </div>
+        </div>
+
+        {/* Transaction Details Section */}
+        <div className="bg-white rounded-2xl border border-slate-100 px-6 py-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-slate-400 py-4 border-b border-slate-50">
+            Transaction Details
+          </p>
+
+          <InfoRow
+            icon={<Hash size={14} />}
+            label="Transaction ID"
+            value={`#${sale.id}`}
+          />
+          <InfoRow
+            icon={<User size={14} />}
+            label="Customer"
+            value={sale.customerName || `Customer #${sale.customerId}` || "—"}
+          />
+          <InfoRow
+            icon={<Hash size={14} />}
+            label="Customer ID"
+            value={sale.customerId ?? "—"}
+          />
+          <InfoRow
+            icon={<UserCog size={14} />}
+            label="Processed By"
+            value={sale.processedBy || "System"}
+          />
+          <InfoRow
+            icon={<Calendar size={14} />}
+            label="Date"
+            value={formattedDate}
+          />
+          <InfoRow
+            icon={<CreditCard size={14} />}
+            label="Amount"
+            value={`$${sale.totalAmount?.toLocaleString("en-US")}`}
+            accent
+          />
+        </div>
+
+        {/* Dynamic Extra Fields Logic */}
+        {(() => {
+          const knownKeys = new Set([
+            "id",
+            "processedBy",
+            "customerId",
+            "customerName",
+            "totalAmount",
+            "createdAt",
+          ]);
+          const extras = Object.entries(sale).filter(
+            ([k, v]) => !knownKeys.has(k) && v !== undefined && v !== null,
+          );
+          if (extras.length === 0) return null;
+          return (
+            <div className="bg-white rounded-2xl border border-slate-100 px-6 py-2">
+              <p className="text-xs font-semibold uppercase tracking-widest text-slate-400 py-4 border-b border-slate-50">
+                Additional Information
+              </p>
+              {extras.map(([key, val]) => (
+                <InfoRow
+                  key={key}
+                  icon={<Hash size={14} />}
+                  label={key}
+                  value={String(val)}
+                />
+              ))}
+            </div>
+          );
+        })()}
+
+        <button
+          onClick={() => navigate(-1)}
+          className="w-full py-3 rounded-xl text-sm font-semibold text-slate-500 bg-white border border-slate-200 hover:bg-slate-50 transition-colors flex items-center justify-center gap-2"
+        >
+          <ArrowLeft size={15} />
+          Return to Sales List
+        </button>
+      </main>
+    </div>
+  );
+}
