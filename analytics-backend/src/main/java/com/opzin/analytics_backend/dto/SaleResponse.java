@@ -21,5 +21,10 @@ public class SaleResponse {
   private String category;
   private BigDecimal totalAmount;
   private LocalDateTime createdAt;
+  private boolean hasReview;
+  private String reviewContent;
+  private int reviewRating;
+  private LocalDateTime reviewCreatedAt;
+  private String reviewToken;
 
 }

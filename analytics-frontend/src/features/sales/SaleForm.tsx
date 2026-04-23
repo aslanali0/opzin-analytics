@@ -30,7 +30,7 @@ export default function SaleForm({ onSuccess, onClose }: SaleFormProps) {
     setMsg(null);
     try {
       await salesApi.createSale(form);
-      setMsg({ text: "Satış başarıyla oluşturuldu.", ok: true });
+      setMsg({ text: "Order Completed.", ok: true });
       setForm({
         productId: undefined,
         quantity: undefined,
@@ -40,7 +40,10 @@ export default function SaleForm({ onSuccess, onClose }: SaleFormProps) {
         onSuccess?.();
       }, 900);
     } catch {
-      setMsg({ text: "Satış oluşturulurken hata oluştu.", ok: false });
+      setMsg({
+        text: "A problem has occured while creating order.",
+        ok: false,
+      });
     } finally {
       setLoading(false);
     }
@@ -48,7 +51,6 @@ export default function SaleForm({ onSuccess, onClose }: SaleFormProps) {
 
   return (
     <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-      {/* Başlık */}
       <div className="flex items-center justify-between px-6 py-4 border-b border-slate-50">
         <div className="flex items-center gap-2">
           <div
@@ -57,7 +59,7 @@ export default function SaleForm({ onSuccess, onClose }: SaleFormProps) {
           >
             <PackagePlus size={15} className="text-white" />
           </div>
-          <h2 className="text-sm font-bold text-slate-800">Yeni Satış</h2>
+          <h2 className="text-sm font-bold text-slate-800">New Sale</h2>
         </div>
         {onClose && (
           <button
@@ -72,15 +74,14 @@ export default function SaleForm({ onSuccess, onClose }: SaleFormProps) {
 
       <form onSubmit={onSubmit} className="p-6 flex flex-col gap-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {/* Müşteri ID */}
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold text-slate-400 uppercase tracking-widest">
-              Müşteri ID
+              Customer ID
             </label>
             <input
               type="number"
               min={1}
-              placeholder="örn. 12"
+              placeholder="e.g.. 12"
               value={form.customerId ?? ""}
               onChange={(e) => set("customerId", e.target.value)}
               required
@@ -88,15 +89,14 @@ export default function SaleForm({ onSuccess, onClose }: SaleFormProps) {
             />
           </div>
 
-          {/* Ürün ID */}
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold text-slate-400 uppercase tracking-widest">
-              Ürün ID
+              Product ID
             </label>
             <input
               type="number"
               min={1}
-              placeholder="örn. 5"
+              placeholder="e.g. 5"
               value={form.productId ?? ""}
               onChange={(e) => set("productId", e.target.value)}
               required
@@ -104,15 +104,14 @@ export default function SaleForm({ onSuccess, onClose }: SaleFormProps) {
             />
           </div>
 
-          {/* Adet */}
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold text-slate-400 uppercase tracking-widest">
-              Adet
+              Count
             </label>
             <input
               type="number"
               min={1}
-              placeholder="örn. 3"
+              placeholder="e.g. 3"
               value={form.quantity ?? ""}
               onChange={(e) => set("quantity", e.target.value)}
               required
@@ -144,7 +143,7 @@ export default function SaleForm({ onSuccess, onClose }: SaleFormProps) {
               : "linear-gradient(135deg, #6366f1, #7c3aed)",
           }}
         >
-          {loading ? "Kaydediliyor..." : "Satışı Oluştur"}
+          {loading ? "Saving..." : "Create Sale"}
         </button>
       </form>
     </div>

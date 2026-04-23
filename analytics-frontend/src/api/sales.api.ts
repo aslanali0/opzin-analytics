@@ -14,4 +14,18 @@ export const salesApi = {
     const { data } = await api.get<Sale>(`/api/sales/${id}`);
     return data;
   },
+  async submitReview(
+    saleId: number,
+    rating: number,
+    content: string,
+    token: string,
+  ) {
+    const { data } = await api.post(`/api/sales/review`, {
+      token: token,
+      saleId: saleId,
+      rating: rating,
+      content: content,
+    });
+    return data;
+  },
 };

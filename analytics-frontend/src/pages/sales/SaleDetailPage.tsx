@@ -6,6 +6,7 @@ import {
   User,
   Calendar,
   CreditCard,
+  StarIcon,
   Hash,
   UserCog,
   CheckCircle2,
@@ -20,9 +21,9 @@ function InfoRow({
   value,
   accent = false,
 }: {
-  icon: React.ReactNode;
-  label: string;
-  value: React.ReactNode;
+  icon?: React.ReactNode;
+  label?: string;
+  value?: React.ReactNode;
   accent?: boolean;
 }) {
   return (
@@ -166,7 +167,6 @@ export default function SaleDetailPage() {
             {formattedTime && <span>{formattedTime}</span>}
           </div>
         </div>
-
         {/* Transaction Details Section */}
         <div className="bg-white rounded-2xl border border-slate-100 px-6 py-2">
           <p className="text-xs font-semibold uppercase tracking-widest text-slate-400 py-4 border-b border-slate-50">
@@ -206,37 +206,42 @@ export default function SaleDetailPage() {
           />
         </div>
 
-        {/* Dynamic Extra Fields Logic */}
         {(() => {
-          const knownKeys = new Set([
-            "id",
-            "processedBy",
-            "customerId",
-            "customerName",
-            "totalAmount",
-            "createdAt",
-          ]);
-          const extras = Object.entries(sale).filter(
-            ([k, v]) => !knownKeys.has(k) && v !== undefined && v !== null,
-          );
-          if (extras.length === 0) return null;
+          if (!sale.reviewContent)
+            return (
+              <div className="bg-white rounded-2xl border border-slate-100 px-6 py-2">
+                <InfoRow
+                  label="Review link for customer"
+                  value={
+                    <a
+                      className="text-blue-600"
+                      href={`http://localhost:5173/review?token=${sale.reviewToken}&&saleId=${sale.id}`}
+                    >
+                      http://localhost:5173/review?token=
+                      {String(sale.reviewToken)}
+                      &&saleId=
+                      {String(sale.id)}
+                    </a>
+                  }
+                />
+              </div>
+            );
           return (
             <div className="bg-white rounded-2xl border border-slate-100 px-6 py-2">
               <p className="text-xs font-semibold uppercase tracking-widest text-slate-400 py-4 border-b border-slate-50">
-                Additional Information
+                Review
               </p>
-              {extras.map(([key, val]) => (
-                <InfoRow
-                  key={key}
-                  icon={<Hash size={14} />}
-                  label={key}
-                  value={String(val)}
-                />
-              ))}
+              <InfoRow
+                icon={<StarIcon size={14} />}
+                label={"Rating"}
+                value={String(sale.reviewRating ?? "—") + "/5"}
+              />{" "}
+              <div className="text-sm text-slate-600 p-2 mt-1">
+                {String(sale.reviewContent)}
+              </div>
             </div>
           );
         })()}
-
         <button
           onClick={() => navigate(-1)}
           className="w-full py-3 rounded-xl text-sm font-semibold text-slate-500 bg-white border border-slate-200 hover:bg-slate-50 transition-colors flex items-center justify-center gap-2"

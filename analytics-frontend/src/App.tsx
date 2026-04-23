@@ -4,6 +4,7 @@ import "./index.css";
 import "./App.css";
 import AuthPage from "./pages/auth/AuthPage";
 import SaleDetailPage from "./pages/sales/SaleDetailPage";
+import SaleReviewPage from "./pages/sales/SaleReviewPage";
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const token = localStorage.getItem("token");
@@ -19,6 +20,7 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/review" element={<SaleReviewPage />} />
         <Route path="/" element={<AuthPage />} />
         <Route path="/sales" element={<SalesDashboard />} />
         <Route path="/sales/:id" element={<SaleDetailPage />} />

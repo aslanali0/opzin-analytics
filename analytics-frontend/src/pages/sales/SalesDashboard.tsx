@@ -3,7 +3,7 @@ import { TrendingUp, Package, Sparkles, Plus, X } from "lucide-react";
 import { salesApi } from "../../api/sales.api";
 import type { Sale } from "../../types/sale";
 import SaleForm from "../../features/sales/SaleForm";
-import SaleList from "../../components/Sale/SaleList";
+import SaleList from "../../components/sale/SaleList";
 
 function SalesBarChart({ sales }: { sales: Sale[] }) {
   const days = Array.from({ length: 7 }, (_, i) => {
@@ -180,7 +180,6 @@ export default function SalesDashboard() {
             onClose={() => setShowForm(false)}
           />
         )}
-
         {/* Stats Section: Stat Cards + Chart */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">

@@ -12,5 +12,14 @@ export type Sale = {
   customerName?: string;
   totalAmount?: number;
   createdAt?: string;
+  review?: Review;
   [key: string]: unknown;
+};
+
+export type Review = {
+  id?: number;
+  rating?: number;
+  content?: string;
+  saleId?: number;
+  createdAt?: string;
 };
