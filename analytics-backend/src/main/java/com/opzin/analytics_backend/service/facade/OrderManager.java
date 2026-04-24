@@ -14,13 +14,13 @@ import com.opzin.analytics_backend.repository.SaleRepository;
 import com.opzin.analytics_backend.repository.UserRepository;
 import com.opzin.analytics_backend.service.crud.*;
 import com.opzin.analytics_backend.service.factory.OrderFactory;
+import com.opzin.analytics_backend.service.sentiment.SentimentService;
 
-import jakarta.persistence.criteria.Order;
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;
-import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
@@ -36,6 +36,7 @@ public class OrderManager {
   private final OrderFactory orderFactory;
   private final UserRepository userRepository;
   private final ReviewTokenService reviewTokenService;
+  private final SentimentService sentimentService;
 
   @Transactional
   public OrderResponse processOrder(SaleRequest saleRequest) {
@@ -91,7 +92,7 @@ public class OrderManager {
     if (sale.getReview() != null) {
       throw new RuntimeException("Review already exists for this sale!");
     }
-    ReviewToken reviewToken = reviewTokenService.validateToken(reviewRequest.getToken());
+    ReviewToken reviewToken = reviewTokenService.validateToken(reviewRequest.getToken(), reviewRequest.getSaleId());
     if (reviewToken == null) {
       throw new RuntimeException("Invalid or expired token!");
     }
@@ -102,8 +103,8 @@ public class OrderManager {
         .sale(sale)
         .build();
     sale.setReview(review);
-
     saleRepository.save(sale); // Cascade will save the review
+    sentimentService.processReviewSentiment(sale.getProduct().getId(), sale.getId(), reviewRequest.getContent());
     return review;
   }
 
