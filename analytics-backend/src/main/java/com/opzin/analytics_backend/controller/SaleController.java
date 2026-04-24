@@ -16,7 +16,6 @@ import com.opzin.analytics_backend.dto.ReviewRequest;
 import com.opzin.analytics_backend.dto.SaleRequest;
 import com.opzin.analytics_backend.dto.SaleResponse;
 import com.opzin.analytics_backend.model.Review;
-import com.opzin.analytics_backend.model.Sale;
 import com.opzin.analytics_backend.service.facade.OrderManager;
 
 import lombok.RequiredArgsConstructor;

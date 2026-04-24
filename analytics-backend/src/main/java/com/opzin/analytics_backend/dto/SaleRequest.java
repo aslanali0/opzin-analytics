@@ -1,7 +1,5 @@
 package com.opzin.analytics_backend.dto;
 
-import com.opzin.analytics_backend.model.Product;
-
 import lombok.Data;
 
 @Data

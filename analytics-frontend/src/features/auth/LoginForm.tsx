@@ -20,6 +20,7 @@ export default function LoginForm() {
       setTimeout(() => navigate("/dashboard"), 800);
     } catch {
       setMsg({ text: "Invalid username or password.", ok: false });
+      localStorage.removeItem("token");
     } finally {
       setLoading(false);
     }
