@@ -3,12 +3,13 @@ package com.opzin.analytics_backend.service.crud;
 import com.opzin.analytics_backend.model.User;
 import com.opzin.analytics_backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -24,7 +25,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     return org.springframework.security.core.userdetails.User.builder()
         .username(user.getUsername())
         .password(user.getPassword())
-        .authorities(Collections.emptyList())
+        .authorities(List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())))
         .build();
   }
 }

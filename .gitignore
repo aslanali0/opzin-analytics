@@ -17,6 +17,10 @@ __pycache__/
 **/target/
 **/build/
 
+# Databases
+*.db
+*.sqlite
+
 # Node
 **/node_modules/
 **/dist/

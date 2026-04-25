@@ -45,7 +45,8 @@ services:
       - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
       - AI_SENTIMENT_SERVICE_URL=http://sentiment-service:8000/api/v1
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     networks:
       - opzin-network
 

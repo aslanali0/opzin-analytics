@@ -1,7 +1,8 @@
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { TrendingUp, Package, Sparkles, Plus, X, Brain } from "lucide-react";
+import { TrendingUp, Package, Sparkles, Plus, X, Brain, ShieldCheck } from "lucide-react";
 import { salesApi } from "../../api/sales.api";
+import { useAuth } from "../../features/auth/AuthContext";
 import type { DayStat, SalesStats } from "../../types/sale";
 import SaleForm from "../../features/sales/SaleForm";
 import SaleList from "../../components/sale/SaleList";
@@ -62,6 +63,7 @@ function SalesBarChart({ days }: { days: DayStat[] }) {
 
 export default function SalesDashboard() {
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
   const [stats, setStats] = useState<SalesStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -125,6 +127,15 @@ export default function SalesDashboard() {
                 year: "numeric",
               })}
             </span>
+            {isAdmin && (
+              <button
+                onClick={() => navigate("/admin")}
+                className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-violet-600 bg-violet-50 hover:bg-violet-100 transition-colors"
+              >
+                <ShieldCheck size={15} />
+                Admin
+              </button>
+            )}
             <button
               onClick={() => navigate("/insights")}
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors"
