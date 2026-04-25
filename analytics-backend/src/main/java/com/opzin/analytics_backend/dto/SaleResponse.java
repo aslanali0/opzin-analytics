@@ -14,6 +14,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class SaleResponse {
   private Long id;
+  private Long productId;
   private String productName;
   private String customerName;
   private Long customerId;

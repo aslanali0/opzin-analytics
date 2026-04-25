@@ -4,11 +4,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import com.opzin.analytics_backend.dto.SentimentListResponse;
 import com.opzin.analytics_backend.dto.SentimentRequest;
 import com.opzin.analytics_backend.dto.SentimentResponse;
 
+import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
 
+@Slf4j
 @Component
 public class SentimentClient {
 
@@ -31,8 +34,44 @@ public class SentimentClient {
         .retrieve()
         .bodyToMono(SentimentResponse.class)
         .onErrorResume(e -> {
-          System.err.println("FastAPI Connection Error: " + e.getMessage());
+          log.error("Sentiment analysis error: {}", e.getMessage());
           return Mono.empty();
         });
+  }
+
+  public SentimentListResponse getSentiments(int limit, int skip) {
+    return this.webClient.get()
+        .uri(u -> u.path("/sentiments").queryParam("limit", limit).queryParam("skip", skip).build())
+        .retrieve()
+        .bodyToMono(SentimentListResponse.class)
+        .onErrorResume(e -> {
+          log.error("Sentiment fetch error: {}", e.getMessage());
+          return Mono.empty();
+        })
+        .block();
+  }
+
+  public SentimentListResponse getSentimentsByProduct(Long productId) {
+    return this.webClient.get()
+        .uri("/sentiments/product/" + productId)
+        .retrieve()
+        .bodyToMono(SentimentListResponse.class)
+        .onErrorResume(e -> {
+          log.error("Sentiment fetch error: {}", e.getMessage());
+          return Mono.empty();
+        })
+        .block();
+  }
+
+  public SentimentListResponse getSentimentsBySale(Long saleId) {
+    return this.webClient.get()
+        .uri("/sentiments/sale/" + saleId)
+        .retrieve()
+        .bodyToMono(SentimentListResponse.class)
+        .onErrorResume(e -> {
+          log.error("Sentiment fetch error: {}", e.getMessage());
+          return Mono.empty();
+        })
+        .block();
   }
 }

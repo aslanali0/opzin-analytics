@@ -1,9 +1,11 @@
 package com.opzin.analytics_backend.service.facade;
 
 import com.opzin.analytics_backend.dto.OrderResponse;
+import com.opzin.analytics_backend.dto.PagedResponse;
 import com.opzin.analytics_backend.dto.ReviewRequest;
 import com.opzin.analytics_backend.dto.SaleRequest;
 import com.opzin.analytics_backend.dto.SaleResponse;
+import com.opzin.analytics_backend.dto.SalesStatsResponse;
 import com.opzin.analytics_backend.model.Customer;
 import com.opzin.analytics_backend.model.Product;
 import com.opzin.analytics_backend.model.Review;
@@ -18,8 +20,17 @@ import com.opzin.analytics_backend.service.sentiment.SentimentService;
 
 import lombok.RequiredArgsConstructor;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
@@ -29,7 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class OrderManager {
 
-  private final ProductService productService; // @Cacheable
+  private final ProductService productService;
   private final SaleRepository saleRepository;
   private final CustomerService customerService;
   private final OrderFactory orderFactory;
@@ -64,24 +75,72 @@ public class OrderManager {
         .totalAmount(sale.getTotalAmount())
         .createdAt(sale.getCreatedAt())
         .build();
-    OrderResponse orderResponse = OrderResponse.builder()
+    return OrderResponse.builder()
         .sale(saleResponse)
         .reviewLink(reviewLink)
         .build();
-    return orderResponse;
   }
 
   @Transactional(readOnly = true)
-  public List<SaleResponse> getAllSales() {
-    List<Sale> sales = saleRepository.findAll();
-    return sales.stream().map(sale -> SaleResponse.builder()
-        .id(sale.getId())
-        .productName(sale.getProduct().getName())
-        .customerName(sale.getCustomer().getName())
-        .totalAmount(sale.getTotalAmount())
-        .createdAt(sale.getCreatedAt())
-        .build())
+  public PagedResponse<SaleResponse> getAllSales(int page, int size, String search) {
+    var pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+    Page<Sale> salePage = (search != null && !search.isBlank())
+        ? saleRepository.findByCustomer_NameContainingIgnoreCase(search, pageable)
+        : saleRepository.findAll(pageable);
+
+    List<SaleResponse> content = salePage.getContent().stream()
+        .map(sale -> SaleResponse.builder()
+            .id(sale.getId())
+            .productId(sale.getProduct().getId())
+            .productName(sale.getProduct().getName())
+            .customerName(sale.getCustomer().getName())
+            .customerId(sale.getCustomer().getId())
+            .processedBy(sale.getProcessedBy().getUsername())
+            .totalAmount(sale.getTotalAmount())
+            .createdAt(sale.getCreatedAt())
+            .build())
         .toList();
+
+    return PagedResponse.<SaleResponse>builder()
+        .content(content)
+        .page(page)
+        .size(size)
+        .totalElements(salePage.getTotalElements())
+        .totalPages(salePage.getTotalPages())
+        .build();
+  }
+
+  @Transactional(readOnly = true)
+  public SalesStatsResponse getStats() {
+    long totalSales = saleRepository.count();
+    BigDecimal totalAmount = saleRepository.sumTotalAmount();
+    BigDecimal avgAmount = totalSales > 0
+        ? totalAmount.divide(BigDecimal.valueOf(totalSales), 2, RoundingMode.HALF_UP)
+        : BigDecimal.ZERO;
+
+    LocalDateTime since = LocalDateTime.now().minusDays(6).toLocalDate().atStartOfDay();
+    List<Sale> recentSales = saleRepository.findSince(since);
+
+    List<SalesStatsResponse.DayStat> last7Days = new ArrayList<>();
+    for (int i = 6; i >= 0; i--) {
+      LocalDate date = LocalDate.now().minusDays(i);
+      BigDecimal dayTotal = recentSales.stream()
+          .filter(s -> s.getCreatedAt() != null && s.getCreatedAt().toLocalDate().equals(date))
+          .map(Sale::getTotalAmount)
+          .filter(Objects::nonNull)
+          .reduce(BigDecimal.ZERO, BigDecimal::add);
+      last7Days.add(SalesStatsResponse.DayStat.builder()
+          .date(date.toString())
+          .total(dayTotal)
+          .build());
+    }
+
+    return SalesStatsResponse.builder()
+        .totalSales(totalSales)
+        .totalAmount(totalAmount)
+        .avgAmount(avgAmount)
+        .last7Days(last7Days)
+        .build();
   }
 
   @Transactional
@@ -102,7 +161,7 @@ public class OrderManager {
         .sale(sale)
         .build();
     sale.setReview(review);
-    saleRepository.save(sale); // Cascade will save the review
+    saleRepository.save(sale);
     sentimentService.processReviewSentiment(sale.getProduct().getId(), sale.getId(), reviewRequest.getContent());
     return review;
   }
@@ -116,6 +175,7 @@ public class OrderManager {
     boolean hasReview = review != null;
     return SaleResponse.builder()
         .id(sale.getId())
+        .productId(sale.getProduct().getId())
         .productName(sale.getProduct().getName())
         .category(sale.getProduct().getCategory())
         .customerName(sale.getCustomer().getName())
@@ -130,5 +190,4 @@ public class OrderManager {
         .createdAt(sale.getCreatedAt())
         .build();
   }
-
 }

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ShoppingBag,
@@ -14,53 +14,49 @@ import type { Sale } from "../../types/sale";
 import { salesApi } from "../../api/sales.api";
 
 const PAGE_SIZE = 8;
+const SEARCH_DEBOUNCE_MS = 350;
 
 interface SaleListProps {
-  refreshKey?: number; // increments from outside trigger a refresh
+  refreshKey?: number;
 }
 
 const SaleList: React.FC<SaleListProps> = ({ refreshKey = 0 }) => {
   const navigate = useNavigate();
   const [sales, setSales] = useState<Sale[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [page, setPage] = useState(1);
+  const [searchInput, setSearchInput] = useState("");
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalElements, setTotalElements] = useState(0);
+
+  // active search term — updated after debounce settles
+  const [search, setSearch] = useState("");
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const fetchSales = async () => {
       setLoading(true);
       try {
-        const data = await salesApi.getAllSales();
-        setSales(data);
-        setPage(1);
+        const result = await salesApi.getAllSales(page, PAGE_SIZE, search);
+        setSales(result.content);
+        setTotalPages(result.totalPages);
+        setTotalElements(result.totalElements);
       } catch (error) {
-        console.error("Error occurred while fetching sales:", error);
+        console.error("Error fetching sales:", error);
       } finally {
         setLoading(false);
       }
     };
     fetchSales();
-  }, [refreshKey]);
+  }, [page, search, refreshKey]);
 
-  // Search Filter
-  const filtered = sales.filter(
-    (sale) =>
-      sale.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      sale.id?.toString().includes(searchTerm) ||
-      sale.customerId?.toString().includes(searchTerm),
-  );
-
-  // Pagination
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages);
-  const paginated = filtered.slice(
-    (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE,
-  );
-
-  const handleSearch = (val: string) => {
-    setSearchTerm(val);
-    setPage(1);
+  const handleSearchChange = (val: string) => {
+    setSearchInput(val);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      setSearch(val);
+      setPage(0);
+    }, SEARCH_DEBOUNCE_MS);
   };
 
   if (loading)
@@ -74,12 +70,14 @@ const SaleList: React.FC<SaleListProps> = ({ refreshKey = 0 }) => {
       </div>
     );
 
+  const safePage = page + 1; // display is 1-indexed
+
   return (
     <div className="p-5">
       {/* Search + Counter */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-          {filtered.length} transactions
+          {totalElements} transactions
         </p>
         <div className="relative">
           <Search
@@ -88,17 +86,18 @@ const SaleList: React.FC<SaleListProps> = ({ refreshKey = 0 }) => {
           />
           <input
             type="text"
-            placeholder="Customer name, ID or transaction no..."
+            value={searchInput}
+            placeholder="Search by customer name..."
             className="pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl w-full sm:w-72 text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition"
-            onChange={(e) => handleSearch(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
           />
         </div>
       </div>
 
       {/* Row List */}
       <div className="space-y-2 min-h-[320px]">
-        {paginated.length > 0 ? (
-          paginated.map((sale) => (
+        {sales.length > 0 ? (
+          sales.map((sale) => (
             <div
               key={sale.id}
               onClick={() => navigate(`/sales/${sale.id}`)}
@@ -193,17 +192,19 @@ const SaleList: React.FC<SaleListProps> = ({ refreshKey = 0 }) => {
 
           <div className="flex items-center gap-1">
             <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={safePage === 1}
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              disabled={page === 0}
               className="h-8 w-8 rounded-lg border border-slate-200 bg-white flex items-center justify-center hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronLeft size={15} className="text-slate-600" />
             </button>
 
-            {Array.from({ length: totalPages }, (_, i) => i + 1)
+            {Array.from({ length: totalPages }, (_, i) => i)
               .filter(
                 (p) =>
-                  p === 1 || p === totalPages || Math.abs(p - safePage) <= 1,
+                  p === 0 ||
+                  p === totalPages - 1 ||
+                  Math.abs(p - page) <= 1,
               )
               .reduce<(number | "...")[]>((acc, p, idx, arr) => {
                 if (idx > 0 && p - (arr[idx - 1] as number) > 1) {
@@ -225,12 +226,12 @@ const SaleList: React.FC<SaleListProps> = ({ refreshKey = 0 }) => {
                     key={p}
                     onClick={() => setPage(p as number)}
                     className={`h-8 w-8 rounded-lg text-xs font-semibold transition-colors ${
-                      safePage === p
+                      page === p
                         ? "text-white"
                         : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                     }`}
                     style={
-                      safePage === p
+                      page === p
                         ? {
                             background:
                               "linear-gradient(135deg, #6366f1, #7c3aed)",
@@ -238,14 +239,14 @@ const SaleList: React.FC<SaleListProps> = ({ refreshKey = 0 }) => {
                         : undefined
                     }
                   >
-                    {p}
+                    {(p as number) + 1}
                   </button>
                 ),
               )}
 
             <button
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              disabled={safePage === totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+              disabled={page === totalPages - 1}
               className="h-8 w-8 rounded-lg border border-slate-200 bg-white flex items-center justify-center hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronRight size={15} className="text-slate-600" />
