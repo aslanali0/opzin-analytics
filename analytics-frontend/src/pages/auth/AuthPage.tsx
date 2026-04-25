@@ -6,11 +6,9 @@ type Tab = "login" | "register";
 
 export default function AuthPage() {
   const [tab, setTab] = useState<Tab>("login");
-
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
-        {/* Logo / Başlık */}
         <div className="flex flex-col items-center mb-8">
           <div
             className="h-12 w-12 rounded-2xl flex items-center justify-center mb-4"
@@ -34,14 +32,12 @@ export default function AuthPage() {
           <h1 className="text-xl font-bold text-slate-800">Sale Panel</h1>
           <p className="text-sm text-slate-400 mt-1">
             {tab === "login"
-              ? "Hesabınıza giriş yapın"
-              : "Yeni hesap oluşturun"}
+              ? "Log in to your account"
+              : "Create a new account to get started"}
           </p>
         </div>
 
-        {/* Kart */}
         <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
-          {/* Tab geçişi */}
           <div className="flex bg-slate-100 rounded-xl p-1 mb-6">
             <button
               type="button"

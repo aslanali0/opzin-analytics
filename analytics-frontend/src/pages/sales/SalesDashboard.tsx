@@ -1,33 +1,18 @@
 import { useEffect, useState, useCallback } from "react";
-import { TrendingUp, Package, Sparkles, Plus, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { TrendingUp, Package, Sparkles, Plus, X, Brain, ShieldCheck } from "lucide-react";
 import { salesApi } from "../../api/sales.api";
-import type { Sale } from "../../types/sale";
+import { useAuth } from "../../features/auth/AuthContext";
+import type { DayStat, SalesStats } from "../../types/sale";
 import SaleForm from "../../features/sales/SaleForm";
 import SaleList from "../../components/sale/SaleList";
 
-function SalesBarChart({ sales }: { sales: Sale[] }) {
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() - (6 - i));
-    return d;
-  });
-
-  const dayTotals = days.map((day) => {
-    const key = day.toISOString().slice(0, 10);
-    return {
-      // Changed to 'en-US' for English day abbreviations (Mon, Tue, etc.)
-      label: day.toLocaleDateString("en-US", { weekday: "short" }),
-      total: sales
-        .filter((s) => s.createdAt?.slice(0, 10) === key)
-        .reduce((acc, s) => acc + (s.totalAmount || 0), 0),
-    };
-  });
-
-  const max = Math.max(...dayTotals.map((d) => d.total), 1);
+function SalesBarChart({ days }: { days: DayStat[] }) {
+  const max = Math.max(...days.map((d) => d.total), 1);
   const chartH = 80;
   const barW = 28;
   const gap = 12;
-  const totalW = dayTotals.length * (barW + gap) - gap;
+  const totalW = days.length * (barW + gap) - gap;
 
   return (
     <div className="flex flex-col gap-2">
@@ -39,20 +24,17 @@ function SalesBarChart({ sales }: { sales: Sale[] }) {
         height={chartH + 20}
         viewBox={`0 0 ${totalW} ${chartH + 20}`}
       >
-        {dayTotals.map((d, i) => {
+        {days.map((d, i) => {
           const barH = max > 0 ? Math.max(4, (d.total / max) * chartH) : 4;
           const x = i * (barW + gap);
           const y = chartH - barH;
+          const label = new Date(d.date + "T00:00:00").toLocaleDateString(
+            "en-US",
+            { weekday: "short" },
+          );
           return (
-            <g key={d.label}>
-              <rect
-                x={x}
-                y={0}
-                width={barW}
-                height={chartH}
-                rx={6}
-                fill="#f1f5f9"
-              />
+            <g key={d.date}>
+              <rect x={x} y={0} width={barW} height={chartH} rx={6} fill="#f1f5f9" />
               <rect
                 x={x}
                 y={y}
@@ -69,7 +51,7 @@ function SalesBarChart({ sales }: { sales: Sale[] }) {
                 fill="#94a3b8"
                 fontFamily="inherit"
               >
-                {d.label}
+                {label}
               </text>
             </g>
           );
@@ -79,50 +61,37 @@ function SalesBarChart({ sales }: { sales: Sale[] }) {
   );
 }
 
-interface Stats {
-  totalSales: number;
-  totalAmount: number;
-  avgAmount: number;
-}
-
 export default function SalesDashboard() {
-  const [sales, setSales] = useState<Sale[]>([]);
-  const [stats, setStats] = useState<Stats>({
-    totalSales: 0,
-    totalAmount: 0,
-    avgAmount: 0,
-  });
+  const navigate = useNavigate();
+  const { isAdmin } = useAuth();
+  const [stats, setStats] = useState<SalesStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
-  const loadSales = useCallback(async () => {
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    window.location.href = "/";
+  };
+
+  const loadStats = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await salesApi.getAllSales();
-      setSales(data);
-      const total = data.reduce(
-        (acc, curr) => acc + (curr.totalAmount || 0),
-        0,
-      );
-      setStats({
-        totalSales: data.length,
-        totalAmount: total,
-        avgAmount: data.length > 0 ? total / data.length : 0,
-      });
+      const data = await salesApi.getStats();
+      setStats(data);
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    loadSales();
-  }, [loadSales]);
+    loadStats();
+  }, [loadStats]);
 
   const handleSaleSuccess = () => {
     setShowForm(false);
     setRefreshKey((k) => k + 1);
-    loadSales();
+    loadStats();
   };
 
   return (
@@ -158,6 +127,22 @@ export default function SalesDashboard() {
                 year: "numeric",
               })}
             </span>
+            {isAdmin && (
+              <button
+                onClick={() => navigate("/admin")}
+                className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-violet-600 bg-violet-50 hover:bg-violet-100 transition-colors"
+              >
+                <ShieldCheck size={15} />
+                Admin
+              </button>
+            )}
+            <button
+              onClick={() => navigate("/insights")}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors"
+            >
+              <Brain size={15} />
+              Insights
+            </button>
             <button
               onClick={() => setShowForm((v) => !v)}
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white transition-opacity hover:opacity-90"
@@ -167,6 +152,15 @@ export default function SalesDashboard() {
             >
               {showForm ? <X size={15} /> : <Plus size={15} />}
               {showForm ? "Cancel" : "New Sale"}
+            </button>
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white transition-opacity hover:opacity-90"
+              style={{
+                background: "linear-gradient(135deg, #6366f1, #7c3aed)",
+              }}
+            >
+              Logout
             </button>
           </div>
         </div>
@@ -180,7 +174,8 @@ export default function SalesDashboard() {
             onClose={() => setShowForm(false)}
           />
         )}
-        {/* Stats Section: Stat Cards + Chart */}
+
+        {/* Stats Section */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="bg-white rounded-2xl border border-slate-100 p-5 flex flex-col gap-4">
@@ -196,7 +191,7 @@ export default function SalesDashboard() {
                 <p className="text-2xl font-bold text-slate-800 tracking-tight">
                   {loading
                     ? "—"
-                    : `$${stats.totalAmount.toLocaleString("en-US")}`}
+                    : `$${stats?.totalAmount?.toLocaleString("en-US") ?? 0}`}
                 </p>
                 <p className="text-xs text-slate-400 mt-0.5">All time</p>
               </div>
@@ -216,7 +211,7 @@ export default function SalesDashboard() {
               </div>
               <div>
                 <p className="text-2xl font-bold text-slate-800 tracking-tight">
-                  {loading ? "—" : stats.totalSales.toString()}
+                  {loading ? "—" : stats?.totalSales?.toString() ?? "0"}
                 </p>
                 <p className="text-xs text-slate-400 mt-0.5">
                   Total transactions
@@ -240,7 +235,7 @@ export default function SalesDashboard() {
                 <p className="text-2xl font-bold text-slate-800 tracking-tight">
                   {loading
                     ? "—"
-                    : `$${Math.round(stats.avgAmount).toLocaleString("en-US")}`}
+                    : `$${Math.round(stats?.avgAmount ?? 0).toLocaleString("en-US")}`}
                 </p>
                 <p className="text-xs text-slate-400 mt-0.5">Per transaction</p>
               </div>
@@ -261,7 +256,7 @@ export default function SalesDashboard() {
                 style={{ background: "#6366f1" }}
               />
             </div>
-            {loading ? (
+            {loading || !stats ? (
               <div className="flex-1 flex items-center justify-center">
                 <div
                   className="w-6 h-6 rounded-full border-2 border-t-transparent animate-spin"
@@ -269,7 +264,7 @@ export default function SalesDashboard() {
                 />
               </div>
             ) : (
-              <SalesBarChart sales={sales} />
+              <SalesBarChart days={stats.last7Days} />
             )}
           </div>
         </div>

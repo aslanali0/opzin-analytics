@@ -1,0 +1,29 @@
+# Environment
+.env
+.env.local
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Python
+**/.venv
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+
+# Java / Maven
+**/target/
+**/build/
+
+# Databases
+*.db
+*.sqlite
+
+# Node
+**/node_modules/
+**/dist/
+
+# AI Context
+CLAUDE.md

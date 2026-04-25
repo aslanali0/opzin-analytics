@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { authApi } from "../../api/auth.api";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "./AuthContext";
 
 export default function LoginForm() {
+  const { login } = useAuth();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
@@ -15,11 +17,12 @@ export default function LoginForm() {
     setMsg(null);
     try {
       const token = await authApi.login({ username, password });
-      localStorage.setItem("token", token);
+      login(token);
       setMsg({ text: "Login successful, redirecting...", ok: true });
       setTimeout(() => navigate("/dashboard"), 800);
     } catch {
       setMsg({ text: "Invalid username or password.", ok: false });
+      localStorage.removeItem("token");
     } finally {
       setLoading(false);
     }

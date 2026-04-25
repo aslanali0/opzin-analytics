@@ -26,7 +26,9 @@ public class AuthManager {
         new UsernamePasswordAuthenticationToken(username, password));
 
     if (authentication.isAuthenticated()) {
-      return jwtService.generateToken(username);
+      User user = userRepository.findByUsername(username)
+          .orElseThrow(() -> new RuntimeException("User not found!"));
+      return jwtService.generateToken(username, user.getRole().name());
     }
 
     throw new RuntimeException("Invalid credentials!");
@@ -37,9 +39,6 @@ public class AuthManager {
     if (userRepository.existsByUsernameIgnoreCase(username)) {
       throw new RuntimeException("Username already taken!");
     }
-
-    User user = userFactory.createNewUser(username, email, password);
-
-    return userRepository.save(user);
+    return userRepository.save(userFactory.createNewUser(username, email, password));
   }
 }

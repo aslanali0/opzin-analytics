@@ -1,0 +1,17 @@
+# Web Framework
+fastapi
+uvicorn[standard]
+
+# AI & LLM (Local Ollama Integration)
+ollama
+
+# Database (Asynchronous MongoDB Driver)
+motor
+
+# Configuration & Data Validation
+pydantic
+pydantic-settings
+python-dotenv
+
+# HTTP Client (Java/Spring tarafıyla konuşmak gerekirse)
+httpx

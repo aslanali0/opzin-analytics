@@ -36,11 +36,11 @@ public class ReviewTokenService {
   }
 
   @Transactional
-  public ReviewToken validateToken(String token) {
+  public ReviewToken validateToken(String token, Long saleId) {
     ReviewToken reviewToken = reviewTokenRepository.findByToken(token)
         .orElseThrow(() -> new RuntimeException("Invalid token!"));
 
-    if (reviewToken.isValid()) {
+    if (reviewToken.isValid() && saleId.equals(reviewToken.getSale().getId())) {
       reviewToken.setConsumed(true);
       reviewTokenRepository.save(reviewToken);
       return reviewToken;

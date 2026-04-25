@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.security.Key;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Function;
 
 @Service
@@ -17,12 +18,14 @@ public class JwtService {
 
   private static final String SECRET_KEY = "9f420cba12470c7f394983434e020dea06a0b4c5ef41d84a04636a9a9dd17f55";
 
-  public String generateToken(String username) {
+  public String generateToken(String username, String role) {
+    Map<String, Object> claims = new HashMap<>();
+    claims.put("role", role);
     return Jwts.builder()
-        .setClaims(new HashMap<>())
+        .setClaims(claims)
         .setSubject(username)
         .setIssuedAt(new Date(System.currentTimeMillis()))
-        .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 24)) // 24 saat
+        .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 24))
         .signWith(getSignInKey(), SignatureAlgorithm.HS256)
         .compact();
   }
@@ -31,9 +34,12 @@ public class JwtService {
     return extractClaim(token, Claims::getSubject);
   }
 
+  public String extractRole(String token) {
+    return extractClaim(token, claims -> claims.get("role", String.class));
+  }
+
   public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
-    final Claims claims = extractAllClaims(token);
-    return claimsResolver.apply(claims);
+    return claimsResolver.apply(extractAllClaims(token));
   }
 
   private Claims extractAllClaims(String token) {
@@ -50,8 +56,7 @@ public class JwtService {
   }
 
   public boolean isTokenValid(String token, String username) {
-    final String extractedUsername = extractUsername(token);
-    return (extractedUsername.equals(username)) && !isTokenExpired(token);
+    return extractUsername(token).equals(username) && !isTokenExpired(token);
   }
 
   private boolean isTokenExpired(String token) {
