@@ -1,4 +1,2 @@
-@import "tailwindcss";
-button {
-  cursor: pointer;
-}
+/* Tailwind artık index.css üzerinden yükleniyor */
+button { cursor: pointer; }

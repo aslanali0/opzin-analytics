@@ -1,76 +1,107 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import SalesDashboard from "./pages/sales/SalesDashboard";
-import "./index.css";
-import "./App.css";
+import { useState } from "react";
+import type { Sale, TabKey } from "./types";
+import { useTheme, useCurrency } from "./hooks/useSettings";
+import { useAuth } from "./features/auth/AuthContext";
+import { Sidebar } from "./components/layout/Sidebar";
+import { Dashboard } from "./pages/dashboard/Dashboard";
+import { Sales } from "./pages/sales/Sales";
+import { Insights } from "./pages/insights/Insights";
+import { Admin } from "./pages/admin/Admin";
+import { SaleDrawer } from "./components/sale/SaleDrawer";
+import { NewSaleModal } from "./components/sale/NewSaleModal";
 import AuthPage from "./pages/auth/AuthPage";
-import SaleDetailPage from "./pages/sales/SaleDetailPage";
-import SaleReviewPage from "./pages/sales/SaleReviewPage";
-import InsightsPage from "./pages/insights/InsightsPage";
-import AdminPage from "./pages/admin/AdminPage";
-import { jwtDecode } from "jwt-decode";
-import { AuthProvider, useAuth } from "./features/auth/AuthContext";
 
-const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const token = localStorage.getItem("token");
-  if (!token) return <Navigate to="/" replace />;
-  const decoded = jwtDecode(token);
-  if (decoded?.exp && decoded.exp * 1000 < Date.now())
-    return <Navigate to="/" replace />;
-  return <>{children}</>;
-};
+export default function App() {
+  const { isAuthenticated, loading } = useAuth();
+  const { theme, setTheme } = useTheme();
+  const { currency, setCurrency, locale } = useCurrency();
+  const [tab, setTab] = useState<TabKey>("dashboard");
+  const [drawerSale, setDrawerSale] = useState<Sale | null>(null);
+  const [showNewSale, setShowNewSale] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
-const AdminRoute = ({ children }: { children: React.ReactNode }) => {
-  const { isAdmin, loading } = useAuth();
   if (loading) return null;
-  return isAdmin ? <>{children}</> : <Navigate to="/dashboard" replace />;
-};
+  if (!isAuthenticated) return <AuthPage />;
 
-function App() {
+  const tabLabels: Record<TabKey, string> = {
+    dashboard: "Dashboard",
+    sales: "Sales",
+    insights: "Insights",
+    customers: "Customers",
+    admin: "Admin Panel",
+    settings: "Settings",
+  };
+
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <Routes>
-          <Route path="/review" element={<SaleReviewPage />} />
-          <Route path="/" element={<AuthPage />} />
-          <Route
-            path="/dashboard"
-            element={
-              <ProtectedRoute>
-                <SalesDashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/sales/:id"
-            element={
-              <ProtectedRoute>
-                <SaleDetailPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/insights"
-            element={
-              <ProtectedRoute>
-                <InsightsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin"
-            element={
-              <ProtectedRoute>
-                <AdminRoute>
-                  <AdminPage />
-                </AdminRoute>
-              </ProtectedRoute>
-            }
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </AuthProvider>
-    </BrowserRouter>
+    <div className="app">
+      <Sidebar tab={tab} setTab={setTab} openNewSale={() => setShowNewSale(true)} />
+      <div className="main">
+        <div className="topbar">
+          <div className="crumbs">
+            <span>Opzin Co.</span><span>/</span><strong>{tabLabels[tab]}</strong>
+          </div>
+          <div className="topbar-spacer" />
+          <select
+            value={currency}
+            onChange={(e) => setCurrency(e.target.value as typeof currency)}
+            className="btn"
+            style={{ fontSize: 12 }}
+          >
+            <option value="USD">USD $</option>
+            <option value="EUR">EUR €</option>
+            <option value="GBP">GBP £</option>
+            <option value="JPY">JPY ¥</option>
+            <option value="CAD">CAD $</option>
+            <option value="AUD">AUD $</option>
+          </select>
+          <button className="btn btn-ghost" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} title="Toggle theme">
+            {theme === "dark" ? "☀" : "☾"}
+          </button>
+        </div>
+
+        <div className="content">
+          {tab === "dashboard" && (
+            <Dashboard
+              key={refreshKey}
+              currency={currency}
+              locale={locale}
+              openTx={setDrawerSale}
+              openNewSale={() => setShowNewSale(true)}
+            />
+          )}
+          {tab === "sales" && (
+            <Sales
+              key={refreshKey}
+              currency={currency}
+              locale={locale}
+              openTx={setDrawerSale}
+              openNewSale={() => setShowNewSale(true)}
+            />
+          )}
+          {tab === "insights" && <Insights currency={currency} locale={locale} />}
+          {tab === "admin" && <Admin />}
+          {(tab === "customers" || tab === "settings") && (
+            <div>
+              <div className="page-head">
+                <div>
+                  <div className="page-title">{tabLabels[tab]}</div>
+                  <div className="page-sub">Placeholder</div>
+                </div>
+              </div>
+              <div className="card"><div className="card-body"><div className="empty">{tabLabels[tab]} module — coming soon.</div></div></div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <SaleDrawer sale={drawerSale} onClose={() => setDrawerSale(null)} currency={currency} locale={locale} />
+      <NewSaleModal
+        open={showNewSale}
+        onClose={() => setShowNewSale(false)}
+        onSuccess={() => { setShowNewSale(false); setRefreshKey(k => k + 1); }}
+        currency={currency}
+        locale={locale}
+      />
+    </div>
   );
 }
-
-export default App;
