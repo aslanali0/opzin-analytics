@@ -21,12 +21,8 @@ public class AuthController {
 
   @PostMapping("/register")
   public ResponseEntity<User> register(@RequestBody RegisterRequest request) {
-    try {
-      User user = authManager.register(request.getUsername(), request.getEmail(), request.getPassword());
-      return ResponseEntity.ok(user);
-    } catch (RuntimeException e) {
-      return ResponseEntity.badRequest().body(null);
-    }
+    User user = authManager.register(request.getUsername(), request.getEmail(), request.getPassword());
+    return ResponseEntity.ok(user);
   }
 
   @PostMapping("/login")

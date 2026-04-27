@@ -6,86 +6,77 @@ type Tab = "login" | "register";
 
 export default function AuthPage() {
   const [tab, setTab] = useState<Tab>("login");
+
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <div className="flex flex-col items-center mb-8">
-          <div
-            className="h-12 w-12 rounded-2xl flex items-center justify-center mb-4"
-            style={{ background: "linear-gradient(135deg, #6366f1, #7c3aed)" }}
-          >
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="white"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
+    <div style={{
+      minHeight: "100vh",
+      background: "var(--bg)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: "16px",
+    }}>
+      <div style={{ width: "100%", maxWidth: 360 }}>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginBottom: 28 }}>
+          <div style={{
+            width: 46, height: 46,
+            borderRadius: 13,
+            background: "linear-gradient(135deg, var(--accent-2), var(--accent))",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            marginBottom: 14,
+            boxShadow: "var(--shadow-md)",
+          }}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 2L2 7l10 5 10-5-10-5z" />
               <path d="M2 17l10 5 10-5" />
               <path d="M2 12l10 5 10-5" />
             </svg>
           </div>
-          <h1 className="text-xl font-bold text-slate-800">Sale Panel</h1>
-          <p className="text-sm text-slate-400 mt-1">
-            {tab === "login"
-              ? "Log in to your account"
-              : "Create a new account to get started"}
-          </p>
+          <div style={{ fontSize: 17, fontWeight: 700, color: "var(--ink)", letterSpacing: "-0.3px" }}>
+            Sale Panel
+          </div>
+          <div style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 3 }}>
+            {tab === "login" ? "Log in to your account" : "Create a new account to get started"}
+          </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
-          <div className="flex bg-slate-100 rounded-xl p-1 mb-6">
+        <div style={{
+          background: "var(--surface)",
+          border: "1px solid var(--line)",
+          borderRadius: "var(--radius-lg)",
+          padding: 24,
+          boxShadow: "var(--shadow-sm)",
+        }}>
+          <div className="seg" style={{ display: "flex", width: "100%", marginBottom: 20 }}>
             <button
-              type="button"
+              className={tab === "login" ? "on" : ""}
               onClick={() => setTab("login")}
-              className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-colors ${
-                tab === "login"
-                  ? "bg-white text-slate-800 shadow-sm"
-                  : "text-slate-400 hover:text-slate-600"
-              }`}
+              style={{ flex: 1, padding: "8px 0", fontSize: 13 }}
             >
               Log In
             </button>
             <button
-              type="button"
+              className={tab === "register" ? "on" : ""}
               onClick={() => setTab("register")}
-              className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-colors ${
-                tab === "register"
-                  ? "bg-white text-slate-800 shadow-sm"
-                  : "text-slate-400 hover:text-slate-600"
-              }`}
+              style={{ flex: 1, padding: "8px 0", fontSize: 13 }}
             >
               Sign Up
             </button>
           </div>
 
-          {tab === "login" ? <LoginForm /> : <RegisterForm />}
+          {tab === "login" ? <LoginForm /> : <RegisterForm onSuccess={() => setTab("login")} />}
         </div>
 
-        <p className="text-center text-xs text-slate-400 mt-6">
+        <p style={{ textAlign: "center", fontSize: 12, color: "var(--muted)", marginTop: 18 }}>
           {tab === "login" ? (
-            <>
-              Don't have an account?{" "}
-              <button
-                type="button"
-                onClick={() => setTab("register")}
-                className="text-indigo-500 font-semibold hover:underline"
-              >
+            <>Don't have an account?{" "}
+              <button onClick={() => setTab("register")} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--accent-2)", fontSize: 12, fontWeight: 600, padding: 0 }}>
                 Sign Up
               </button>
             </>
           ) : (
-            <>
-              Already have an account?{" "}
-              <button
-                type="button"
-                onClick={() => setTab("login")}
-                className="text-indigo-500 font-semibold hover:underline"
-              >
+            <>Already have an account?{" "}
+              <button onClick={() => setTab("login")} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--accent-2)", fontSize: 12, fontWeight: 600, padding: 0 }}>
                 Log In
               </button>
             </>

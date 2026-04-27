@@ -1,6 +1,6 @@
 package com.opzin.analytics_backend.dto;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonAlias;
 import lombok.Data;
 
 @Data
@@ -10,15 +10,15 @@ public class SentimentResponse {
 
   @Data
   public static class AnalysisData {
-    @JsonProperty("product_id")
+    @JsonAlias("product_id")
     private Long productId;
 
-    @JsonProperty("sale_id")
+    @JsonAlias("sale_id")
     private Long saleId;
     private String sentiment;
     private double confidence;
 
-    @JsonProperty("raw_text")
+    @JsonAlias("raw_text")
     private String rawText;
 
     private String model;

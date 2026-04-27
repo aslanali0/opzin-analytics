@@ -7,6 +7,8 @@ import { Dashboard } from "./pages/dashboard/Dashboard";
 import { Sales } from "./pages/sales/Sales";
 import { Insights } from "./pages/insights/Insights";
 import { Admin } from "./pages/admin/Admin";
+import { CustomersPage } from "./pages/customers/CustomersPage";
+import { ProductsPage } from "./pages/products/ProductsPage";
 import { SaleDrawer } from "./components/sale/SaleDrawer";
 import { NewSaleModal } from "./components/sale/NewSaleModal";
 import AuthPage from "./pages/auth/AuthPage";
@@ -28,6 +30,7 @@ export default function App() {
     sales: "Sales",
     insights: "Insights",
     customers: "Customers",
+    products: "Products",
     admin: "Admin Panel",
     settings: "Settings",
   };
@@ -79,16 +82,18 @@ export default function App() {
             />
           )}
           {tab === "insights" && <Insights currency={currency} locale={locale} />}
+          {tab === "customers" && <CustomersPage currency={currency} locale={locale} />}
+          {tab === "products" && <ProductsPage currency={currency} locale={locale} />}
           {tab === "admin" && <Admin />}
-          {(tab === "customers" || tab === "settings") && (
+          {tab === "settings" && (
             <div>
               <div className="page-head">
                 <div>
-                  <div className="page-title">{tabLabels[tab]}</div>
+                  <div className="page-title">Settings</div>
                   <div className="page-sub">Placeholder</div>
                 </div>
               </div>
-              <div className="card"><div className="card-body"><div className="empty">{tabLabels[tab]} module — coming soon.</div></div></div>
+              <div className="card"><div className="card-body"><div className="empty">Settings module — coming soon.</div></div></div>
             </div>
           )}
         </div>

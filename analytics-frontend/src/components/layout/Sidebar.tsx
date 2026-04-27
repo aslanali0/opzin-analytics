@@ -18,7 +18,8 @@ export function Sidebar({ tab, setTab, openNewSale }: SidebarProps) {
     { key: "dashboard", label: "Dashboard", icon: I.home },
     { key: "sales", label: "Sales", icon: I.list },
     { key: "insights", label: "Insights", icon: I.chart },
-    // { key: "customers", label: "Customers", icon: I.users },
+    { key: "customers", label: "Customers", icon: I.users },
+    { key: "products", label: "Products", icon: I.tag },
   ];
 
   const admin: { key: TabKey; label: string; icon: React.ReactNode }[] = [
@@ -55,7 +56,7 @@ export function Sidebar({ tab, setTab, openNewSale }: SidebarProps) {
       {items.map((it) => (
         <NavItem key={it.key} it={it} />
       ))}
-      <div className="nav-section">Admin</div>
+      {isAdmin && <div className="nav-section">Admin</div>}
       {admin.map((it) => (
         <NavItem key={it.key} it={it} />
       ))}
