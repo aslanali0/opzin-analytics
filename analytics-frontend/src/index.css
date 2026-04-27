@@ -895,3 +895,102 @@ html[data-theme="dark"] .btn-primary:hover:not(:disabled) { opacity: 0.88; backg
   -webkit-appearance: none;
 }
 
+/* === MOBILE SIDEBAR SCRIM (hidden on desktop) === */
+.sidebar-scrim {
+  display: none;
+}
+
+.mob-menu-btn {
+  display: none;
+}
+
+/* === RESPONSIVE: ≤640px === */
+@media (max-width: 640px) {
+  /* Sidebar becomes a slide-in overlay */
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 200;
+    width: 240px;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .sidebar.mob-open {
+    transform: translateX(0);
+  }
+
+  /* Scrim behind open sidebar */
+  .sidebar-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(14, 15, 12, 0.45);
+    z-index: 199;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+
+  .sidebar-scrim.on {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* Hamburger button visible on mobile */
+  .mob-menu-btn {
+    display: flex;
+  }
+
+  /* Hide "Org /" breadcrumb prefix on very small screens */
+  .crumbs-org {
+    display: none;
+  }
+
+  /* Content padding tighter */
+  .content {
+    padding: 16px 12px;
+  }
+
+  /* KPI grid: 2 equal cols, first (hero) card spans both */
+  .kpi-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .kpi-grid .kpi:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .kpi-value {
+    font-size: 22px;
+  }
+
+  /* 2-col section → single column */
+  .row-2 {
+    grid-template-columns: 1fr;
+  }
+
+  /* Form field row → stack */
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+
+  /* Page header font size */
+  .page-title {
+    font-size: 17px;
+  }
+
+  /* Drawer: full screen width */
+  .drawer {
+    width: 100%;
+    border-left: none;
+  }
+
+  /* Modal: near-full width with sheet feel */
+  .modal {
+    max-width: 100%;
+    margin: 0 8px;
+  }
+}
+
