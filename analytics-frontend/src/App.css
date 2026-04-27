@@ -1,2 +1,3 @@
-/* Tailwind artık index.css üzerinden yükleniyor */
-button { cursor: pointer; }
+button {
+  cursor: pointer;
+}
