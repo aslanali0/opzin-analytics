@@ -32,6 +32,11 @@ public class SaleController {
     return ResponseEntity.ok(orderManager.submitReview(request));
   }
 
+  @GetMapping("/review")
+  public boolean hasSaleReviewed(@RequestParam Long saleId, @RequestParam String token) {
+    return orderManager.hasUserReviewedSale(saleId, token);
+  }
+
   @GetMapping
   public ResponseEntity<PagedResponse<SaleResponse>> getAllSales(
       @RequestParam(defaultValue = "0") int page,

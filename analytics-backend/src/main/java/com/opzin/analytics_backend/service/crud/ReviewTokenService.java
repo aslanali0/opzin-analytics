@@ -40,7 +40,14 @@ public class ReviewTokenService {
     ReviewToken reviewToken = reviewTokenRepository.findByToken(token)
         .orElseThrow(() -> new RuntimeException("Invalid token!"));
 
-    if (reviewToken.isValid() && saleId.equals(reviewToken.getSale().getId())) {
+    return reviewToken;
+
+  }
+
+  @Transactional
+  public ReviewToken consumeToken(String token) {
+    ReviewToken reviewToken = validateToken(token, null);
+    if (reviewToken.isValid()) {
       reviewToken.setConsumed(true);
       reviewTokenRepository.save(reviewToken);
       return reviewToken;

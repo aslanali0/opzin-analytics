@@ -73,12 +73,23 @@ public class OrderManager {
         .productName(sale.getProduct().getName())
         .customerName(sale.getCustomer().getName())
         .totalAmount(sale.getTotalAmount())
+        .hasReview(false)
         .createdAt(sale.getCreatedAt())
         .build();
     return OrderResponse.builder()
         .sale(saleResponse)
         .reviewLink(reviewLink)
         .build();
+  }
+
+  public boolean hasUserReviewedSale(Long saleId, String token) {
+    ReviewToken reviewToken = reviewTokenService.validateToken(token, saleId);
+    if (reviewToken == null) {
+      throw new RuntimeException("Invalid or expired token!");
+    }
+    Sale sale = saleRepository.findById(saleId)
+        .orElseThrow(() -> new RuntimeException("Sale not found!"));
+    return sale.getReview() != null;
   }
 
   @Transactional(readOnly = true)
@@ -95,6 +106,12 @@ public class OrderManager {
             .productName(sale.getProduct().getName())
             .customerName(sale.getCustomer().getName())
             .customerId(sale.getCustomer().getId())
+            .category(sale.getCategory())
+            .reviewContent(sale.getReview() != null ? sale.getReview().getContent() : null)
+            .reviewRating(sale.getReview() != null ? sale.getReview().getRating() : 0)
+            .hasReview(sale.getReview() != null)
+            .reviewCreatedAt(sale.getReview() != null ? sale.getReview().getCreatedAt() : null)
+            .reviewToken(sale.getReviewToken() != null ? sale.getReviewToken().getToken() : null)
             .processedBy(sale.getProcessedBy().getUsername())
             .totalAmount(sale.getTotalAmount())
             .createdAt(sale.getCreatedAt())
