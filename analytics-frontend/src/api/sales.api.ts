@@ -1,5 +1,6 @@
 import { api } from "./client";
 import type { PagedResponse, Product, Sale, SaleRequest, SalesStats, Sentiment } from "../types/sale";
+import type { AdminCustomer } from "./admin.api";
 
 export const salesApi = {
   async createSale(payload: SaleRequest): Promise<Sale> {
@@ -67,6 +68,11 @@ export const salesApi = {
 
   async getProducts(): Promise<Product[]> {
     const { data } = await api.get<Product[]>("/api/products");
+    return data;
+  },
+
+  async getCustomers(): Promise<AdminCustomer[]> {
+    const { data } = await api.get<AdminCustomer[]>("/api/customers");
     return data;
   },
 };

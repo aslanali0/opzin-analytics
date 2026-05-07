@@ -6,6 +6,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
+import com.opzin.analytics_backend.exception.ResourceNotFoundException;
 import com.opzin.analytics_backend.model.Product;
 import com.opzin.analytics_backend.repository.ProductRepository;
 
@@ -29,7 +30,7 @@ public class ProductService {
   @Cacheable(value = "products", key = "#id")
   public Product getProductById(Long id) {
     return productRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("Product not found!"));
+        .orElseThrow(() -> new ResourceNotFoundException("Product not found!"));
   }
 
   @CacheEvict(value = "products", key = "#id")

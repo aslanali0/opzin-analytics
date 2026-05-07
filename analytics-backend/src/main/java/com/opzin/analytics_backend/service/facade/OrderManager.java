@@ -1,5 +1,8 @@
 package com.opzin.analytics_backend.service.facade;
 
+import com.opzin.analytics_backend.exception.ConflictException;
+import com.opzin.analytics_backend.exception.InsufficientStockException;
+import com.opzin.analytics_backend.exception.ResourceNotFoundException;
 import com.opzin.analytics_backend.dto.OrderResponse;
 import com.opzin.analytics_backend.dto.PagedResponse;
 import com.opzin.analytics_backend.dto.ReviewRequest;
@@ -53,7 +56,7 @@ public class OrderManager {
     Product product = productService.getProductById(saleRequest.getProductId());
 
     if (product.getStock() < saleRequest.getQuantity()) {
-      throw new RuntimeException("Insufficient Stock! " + product.getStock());
+      throw new InsufficientStockException(product.getStock());
     }
 
     productService.updateStock(saleRequest.getProductId(), product.getStock() - saleRequest.getQuantity());
@@ -63,7 +66,7 @@ public class OrderManager {
       username = ((UserDetails) principal).getUsername();
     }
     User currentUser = userRepository.findByUsername(username)
-        .orElseThrow(() -> new RuntimeException("User not found!"));
+        .orElseThrow(() -> new ResourceNotFoundException("User not found!"));
     Customer customer = customerService.getById(saleRequest.getCustomerId());
     Sale sale = orderFactory.createSale(product, customer, currentUser, saleRequest.getQuantity());
     saleRepository.save(sale);
@@ -83,12 +86,9 @@ public class OrderManager {
   }
 
   public boolean hasUserReviewedSale(Long saleId, String token) {
-    ReviewToken reviewToken = reviewTokenService.validateToken(token, saleId);
-    if (reviewToken == null) {
-      throw new RuntimeException("Invalid or expired token!");
-    }
+    reviewTokenService.validateToken(token, saleId);
     Sale sale = saleRepository.findById(saleId)
-        .orElseThrow(() -> new RuntimeException("Sale not found!"));
+        .orElseThrow(() -> new ResourceNotFoundException("Sale not found!"));
     return sale.getReview() != null;
   }
 
@@ -163,14 +163,11 @@ public class OrderManager {
   @Transactional
   public Review submitReview(ReviewRequest reviewRequest) {
     Sale sale = saleRepository.findById(reviewRequest.getSaleId())
-        .orElseThrow(() -> new RuntimeException("Sale not found!"));
+        .orElseThrow(() -> new ResourceNotFoundException("Sale not found!"));
     if (sale.getReview() != null) {
-      throw new RuntimeException("Review already exists for this sale!");
+      throw new ConflictException("Review already exists for this sale!");
     }
     ReviewToken reviewToken = reviewTokenService.validateToken(reviewRequest.getToken(), reviewRequest.getSaleId());
-    if (reviewToken == null) {
-      throw new RuntimeException("Invalid or expired token!");
-    }
 
     Review review = Review.builder()
         .content(reviewRequest.getContent())
@@ -186,7 +183,7 @@ public class OrderManager {
   @Transactional(readOnly = true)
   public SaleResponse getSaleById(Long id) {
     Sale sale = saleRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("Sale not found!"));
+        .orElseThrow(() -> new ResourceNotFoundException("Sale not found!"));
     Review review = sale.getReview();
     ReviewToken reviewToken = sale.getReviewToken();
     boolean hasReview = review != null;

@@ -1,6 +1,5 @@
 package com.opzin.analytics_backend.config;
 
-import org.springframework.security.config.Customizer;
 import java.util.Arrays;
 
 import org.springframework.context.annotation.Bean;

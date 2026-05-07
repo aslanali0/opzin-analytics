@@ -5,6 +5,9 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
+import com.opzin.analytics_backend.exception.ConflictException;
+import com.opzin.analytics_backend.exception.InvalidCredentialsException;
+import com.opzin.analytics_backend.exception.ResourceNotFoundException;
 import com.opzin.analytics_backend.model.User;
 import com.opzin.analytics_backend.repository.UserRepository;
 import com.opzin.analytics_backend.service.factory.UserFactory;
@@ -27,17 +30,17 @@ public class AuthManager {
 
     if (authentication.isAuthenticated()) {
       User user = userRepository.findByUsername(username)
-          .orElseThrow(() -> new RuntimeException("User not found!"));
+          .orElseThrow(() -> new ResourceNotFoundException("User not found!"));
       return jwtService.generateToken(username, user.getRole().name());
     }
 
-    throw new RuntimeException("Invalid credentials!");
+    throw new InvalidCredentialsException();
   }
 
   @Transactional
   public User register(String username, String email, String password) {
     if (userRepository.existsByUsernameIgnoreCase(username)) {
-      throw new RuntimeException("Username already taken!");
+      throw new ConflictException("Username already taken!");
     }
     return userRepository.save(userFactory.createNewUser(username, email, password));
   }

@@ -27,5 +27,6 @@ __pycache__/
 
 # AI Context
 CLAUDE.md
+GEMINI.md
 claudedesign
 claudedesign/**

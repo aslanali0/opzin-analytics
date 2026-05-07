@@ -5,6 +5,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.security.Key;
@@ -16,7 +17,8 @@ import java.util.function.Function;
 @Service
 public class JwtService {
 
-  private static final String SECRET_KEY = "9f420cba12470c7f394983434e020dea06a0b4c5ef41d84a04636a9a9dd17f55";
+  @Value("${jwt.secret}")
+  private String SECRET_KEY;
 
   public String generateToken(String username, String role) {
     Map<String, Object> claims = new HashMap<>();

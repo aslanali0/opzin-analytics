@@ -8,9 +8,11 @@ interface SidebarProps {
   tab: TabKey;
   setTab: (t: TabKey) => void;
   openNewSale: () => void;
+  isOpen: boolean;
+  onClose: () => void;
 }
 
-export function Sidebar({ tab, setTab, openNewSale }: SidebarProps) {
+export function Sidebar({ tab, setTab, openNewSale, isOpen, onClose }: SidebarProps) {
   const { user, logout, isAdmin } = useAuth();
   const username = user?.sub ?? "user";
 
@@ -18,7 +20,9 @@ export function Sidebar({ tab, setTab, openNewSale }: SidebarProps) {
     { key: "dashboard", label: "Dashboard", icon: I.home },
     { key: "sales", label: "Sales", icon: I.list },
     { key: "insights", label: "Insights", icon: I.chart },
-    // { key: "customers", label: "Customers", icon: I.users },
+    { key: "customers", label: "Customers", icon: I.users },
+    { key: "products", label: "Products", icon: I.tag },
+    { key: "restock", label: "Restock", icon: I.box },
   ];
 
   const admin: { key: TabKey; label: string; icon: React.ReactNode }[] = [
@@ -35,7 +39,7 @@ export function Sidebar({ tab, setTab, openNewSale }: SidebarProps) {
   }) => (
     <div
       className={"nav-item" + (tab === it.key ? " active" : "")}
-      onClick={() => setTab(it.key)}
+      onClick={() => { setTab(it.key); onClose(); }}
     >
       <span className="nav-icon">{it.icon}</span>
       <span>{it.label}</span>
@@ -43,7 +47,9 @@ export function Sidebar({ tab, setTab, openNewSale }: SidebarProps) {
   );
 
   return (
-    <aside className="sidebar">
+    <>
+    <div className={"sidebar-scrim" + (isOpen ? " on" : "")} onClick={onClose} />
+    <aside className={"sidebar" + (isOpen ? " mob-open" : "")}>
       <div className="brand">
         <div className="brand-mark">O</div>
         <div>
@@ -55,7 +61,7 @@ export function Sidebar({ tab, setTab, openNewSale }: SidebarProps) {
       {items.map((it) => (
         <NavItem key={it.key} it={it} />
       ))}
-      <div className="nav-section">Admin</div>
+      {isAdmin && <div className="nav-section">Admin</div>}
       {admin.map((it) => (
         <NavItem key={it.key} it={it} />
       ))}
@@ -63,7 +69,7 @@ export function Sidebar({ tab, setTab, openNewSale }: SidebarProps) {
         <button
           className="btn btn-primary"
           style={{ width: "100%", justifyContent: "center" }}
-          onClick={openNewSale}
+          onClick={() => { openNewSale(); onClose(); }}
         >
           {I.plus} New sale
         </button>
@@ -98,5 +104,6 @@ export function Sidebar({ tab, setTab, openNewSale }: SidebarProps) {
         </button>
       </div>
     </aside>
+    </>
   );
 }

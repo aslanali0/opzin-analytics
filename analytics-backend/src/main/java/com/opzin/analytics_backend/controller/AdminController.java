@@ -9,12 +9,14 @@ import org.springframework.web.bind.annotation.*;
 import com.opzin.analytics_backend.dto.CustomerRequest;
 import com.opzin.analytics_backend.dto.ProductRequest;
 import com.opzin.analytics_backend.dto.UserResponse;
+import com.opzin.analytics_backend.exception.ResourceNotFoundException;
 import com.opzin.analytics_backend.model.Customer;
 import com.opzin.analytics_backend.model.Product;
 import com.opzin.analytics_backend.model.User;
 import com.opzin.analytics_backend.repository.CustomerRepository;
 import com.opzin.analytics_backend.repository.ProductRepository;
 import com.opzin.analytics_backend.repository.UserRepository;
+import com.opzin.analytics_backend.service.crud.CustomerService;
 import com.opzin.analytics_backend.service.crud.ProductService;
 
 import lombok.RequiredArgsConstructor;
@@ -22,10 +24,12 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/admin")
 @RequiredArgsConstructor
+// Allow all origins for simplicity, but consider restricting in production
 @CrossOrigin(origins = "*")
 public class AdminController {
 
   private final CustomerRepository customerRepository;
+  private final CustomerService customerService;
   private final ProductRepository productRepository;
   private final ProductService productService;
   private final UserRepository userRepository;
@@ -48,8 +52,7 @@ public class AdminController {
 
   @PutMapping("/customers/{id}")
   public Customer updateCustomer(@PathVariable Long id, @RequestBody CustomerRequest req) {
-    Customer customer = customerRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("Customer not found"));
+    Customer customer = customerService.getById(id);
     customer.setName(req.getName());
     customer.setEmail(req.getEmail());
     return customerRepository.save(customer);
@@ -57,8 +60,7 @@ public class AdminController {
 
   @DeleteMapping("/customers/{id}")
   public ResponseEntity<Void> deactivateCustomer(@PathVariable Long id) {
-    Customer customer = customerRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("Customer not found"));
+    Customer customer = customerService.getById(id);
     customer.setActive(false);
     customerRepository.save(customer);
     return ResponseEntity.noContent().build();
@@ -100,7 +102,7 @@ public class AdminController {
   @PutMapping("/users/{id}/role")
   public UserResponse toggleRole(@PathVariable Long id) {
     User user = userRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("User not found"));
+        .orElseThrow(() -> new ResourceNotFoundException("User not found"));
     user.setRole(user.getRole() == User.Role.ADMIN ? User.Role.USER : User.Role.ADMIN);
     userRepository.save(user);
     return UserResponse.builder()
@@ -116,7 +118,7 @@ public class AdminController {
   public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
     String currentUsername = SecurityContextHolder.getContext().getAuthentication().getName();
     User user = userRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("User not found"));
+        .orElseThrow(() -> new ResourceNotFoundException("User not found"));
     if (user.getUsername().equals(currentUsername)) {
       return ResponseEntity.badRequest().build();
     }

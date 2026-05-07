@@ -5,6 +5,8 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
+import com.opzin.analytics_backend.exception.InvalidTokenException;
+import com.opzin.analytics_backend.exception.ResourceNotFoundException;
 import com.opzin.analytics_backend.model.ReviewToken;
 import com.opzin.analytics_backend.model.Sale;
 import com.opzin.analytics_backend.repository.ReviewTokenRepository;
@@ -32,13 +34,13 @@ public class ReviewTokenService {
     reviewTokenRepository.save(reviewToken);
 
     // Just for testing, in production this should be an environment variable
-    return "http://localhost:5173/api/review?token=" + token;
+    return "/review?token=" + token;
   }
 
   @Transactional
   public ReviewToken validateToken(String token, Long saleId) {
     ReviewToken reviewToken = reviewTokenRepository.findByToken(token)
-        .orElseThrow(() -> new RuntimeException("Invalid token!"));
+        .orElseThrow(() -> new ResourceNotFoundException("Invalid token!"));
 
     return reviewToken;
 
@@ -47,11 +49,11 @@ public class ReviewTokenService {
   @Transactional
   public ReviewToken consumeToken(String token) {
     ReviewToken reviewToken = validateToken(token, null);
-    if (reviewToken.isValid()) {
-      reviewToken.setConsumed(true);
-      reviewTokenRepository.save(reviewToken);
-      return reviewToken;
+    if (!reviewToken.isValid()) {
+      throw new InvalidTokenException();
     }
-    return null;
+    reviewToken.setConsumed(true);
+    reviewTokenRepository.save(reviewToken);
+    return reviewToken;
   }
 }

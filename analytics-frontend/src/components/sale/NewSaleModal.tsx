@@ -3,7 +3,6 @@ import type { CurrencyCode, SaleRequest, Product } from "../../types";
 import type { AdminCustomer } from "../../types";
 import { I } from "../icons";
 import { salesApi } from "../../api/sales.api";
-import { adminApi } from "../../api/admin.api";
 import { fmtMoneyExact } from "../../lib/format";
 
 interface NewSaleModalProps {
@@ -123,7 +122,7 @@ export function NewSaleModal({ open, onClose, onSuccess, currency, locale }: New
     setLoadingData(true);
     Promise.all([
       salesApi.getProducts(),
-      adminApi.getCustomers().catch(() => [] as AdminCustomer[]),
+      salesApi.getCustomers().catch(() => [] as AdminCustomer[]),
     ]).then(([prods, custs]) => {
       setProducts(prods);
       setCustomers(custs);
