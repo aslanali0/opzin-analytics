@@ -24,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/admin")
 @RequiredArgsConstructor
+// Allow all origins for simplicity, but consider restricting in production
 @CrossOrigin(origins = "*")
 public class AdminController {
 

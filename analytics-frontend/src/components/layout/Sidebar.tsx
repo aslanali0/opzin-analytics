@@ -16,17 +16,13 @@ export function Sidebar({ tab, setTab, openNewSale, isOpen, onClose }: SidebarPr
   const { user, logout, isAdmin } = useAuth();
   const username = user?.sub ?? "user";
 
-  const handleNav = (key: TabKey) => {
-    setTab(key);
-    onClose();
-  };
-
   const items: { key: TabKey; label: string; icon: React.ReactNode }[] = [
     { key: "dashboard", label: "Dashboard", icon: I.home },
     { key: "sales", label: "Sales", icon: I.list },
     { key: "insights", label: "Insights", icon: I.chart },
     { key: "customers", label: "Customers", icon: I.users },
     { key: "products", label: "Products", icon: I.tag },
+    { key: "restock", label: "Restock", icon: I.box },
   ];
 
   const admin: { key: TabKey; label: string; icon: React.ReactNode }[] = [
@@ -43,7 +39,7 @@ export function Sidebar({ tab, setTab, openNewSale, isOpen, onClose }: SidebarPr
   }) => (
     <div
       className={"nav-item" + (tab === it.key ? " active" : "")}
-      onClick={() => handleNav(it.key)}
+      onClick={() => { setTab(it.key); onClose(); }}
     >
       <span className="nav-icon">{it.icon}</span>
       <span>{it.label}</span>

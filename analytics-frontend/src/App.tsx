@@ -10,6 +10,7 @@ import { Insights } from "./pages/insights/Insights";
 import { Admin } from "./pages/admin/Admin";
 import { CustomersPage } from "./pages/customers/CustomersPage";
 import { ProductsPage } from "./pages/products/ProductsPage";
+import { RestockPage } from "./pages/restock/RestockPage";
 import { SaleDrawer } from "./components/sale/SaleDrawer";
 import { NewSaleModal } from "./components/sale/NewSaleModal";
 import AuthPage from "./pages/auth/AuthPage";
@@ -33,6 +34,7 @@ export default function App() {
     insights: "Insights",
     customers: "Customers",
     products: "Products",
+    restock: "Restock",
     admin: "Admin Panel",
     settings: "Settings",
   };
@@ -102,6 +104,7 @@ export default function App() {
           {tab === "insights" && <Insights currency={currency} locale={locale} />}
           {tab === "customers" && <CustomersPage currency={currency} locale={locale} />}
           {tab === "products" && <ProductsPage currency={currency} locale={locale} />}
+          {tab === "restock" && <RestockPage />}
           {tab === "admin" && <Admin />}
           {tab === "settings" && (
             <div>

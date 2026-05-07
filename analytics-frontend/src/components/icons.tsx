@@ -222,4 +222,15 @@ export const I = {
       }
     />
   ),
+  box: (
+    <Icon
+      d={
+        <>
+          <path d="M21 8V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8" />
+          <path d="M23 3H1v5h22V3z" />
+          <path d="M10 12h4" />
+        </>
+      }
+    />
+  ),
 };
