@@ -18,14 +18,14 @@ public class JwtService {
 
   private static final String SECRET_KEY = "9f420cba12470c7f394983434e020dea06a0b4c5ef41d84a04636a9a9dd17f55";
 
-  public String generateToken(String username, String role) {
+  public String generateAccessToken(String username, String role) {
     Map<String, Object> claims = new HashMap<>();
     claims.put("role", role);
     return Jwts.builder()
         .setClaims(claims)
         .setSubject(username)
         .setIssuedAt(new Date(System.currentTimeMillis()))
-        .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 24))
+        .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 15))
         .signWith(getSignInKey(), SignatureAlgorithm.HS256)
         .compact();
   }

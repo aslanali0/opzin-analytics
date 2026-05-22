@@ -236,7 +236,7 @@ function UsersPanel() {
         <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Joined</th><th></th></tr></thead>
         <tbody>
           {users.map((u) => {
-            const isSelf = u.username === currentUser?.sub;
+            const isSelf = u.username === currentUser?.username;
             return (
               <tr key={u.id}>
                 <td>

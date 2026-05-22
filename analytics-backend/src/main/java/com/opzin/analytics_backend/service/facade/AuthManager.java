@@ -5,6 +5,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
+import com.opzin.analytics_backend.dto.AuthResponse;
 import com.opzin.analytics_backend.model.User;
 import com.opzin.analytics_backend.repository.UserRepository;
 import com.opzin.analytics_backend.service.factory.UserFactory;
@@ -21,14 +22,14 @@ public class AuthManager {
   private final AuthenticationManager authenticationManager;
   private final JwtService jwtService;
 
-  public String login(String username, String password) {
+  public AuthResponse login(String username, String password) {
     Authentication authentication = authenticationManager.authenticate(
         new UsernamePasswordAuthenticationToken(username, password));
 
     if (authentication.isAuthenticated()) {
       User user = userRepository.findByUsername(username)
           .orElseThrow(() -> new RuntimeException("User not found!"));
-      return jwtService.generateToken(username, user.getRole().name());
+      return new AuthResponse(user.getUsername(), user.getEmail(), user.getRole().name());
     }
 
     throw new RuntimeException("Invalid credentials!");

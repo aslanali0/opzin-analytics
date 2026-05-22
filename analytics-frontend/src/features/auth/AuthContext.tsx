@@ -5,19 +5,12 @@ import {
   useEffect,
   type ReactNode,
 } from "react";
-import { jwtDecode } from "jwt-decode";
-
-interface JwtPayload {
-  sub: string;
-  email?: string;
-  exp: number;
-  role?: string;
-}
+import { authApi, type UserInfo } from "../../api/auth.api";
 
 interface AuthContextType {
-  user: JwtPayload | null;
-  login: (token: string) => void;
-  logout: () => void;
+  user: UserInfo | null;
+  login: (username: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
   isAuthenticated: boolean;
   isAdmin: boolean;
   loading: boolean;
@@ -26,33 +19,24 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<JwtPayload | null>(null);
+  const [user, setUser] = useState<UserInfo | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) {
-      try {
-        const decoded = jwtDecode<JwtPayload>(token);
-        if (decoded.exp * 1000 > Date.now()) {
-          setUser(decoded);
-        } else {
-          localStorage.removeItem("token");
-        }
-      } catch {
-        localStorage.removeItem("token");
-      }
-    }
-    setLoading(false);
+    authApi
+      .me()
+      .then(setUser)
+      .catch(() => setUser(null))
+      .finally(() => setLoading(false));
   }, []);
 
-  const login = (token: string) => {
-    localStorage.setItem("token", token);
-    setUser(jwtDecode<JwtPayload>(token));
+  const login = async (username: string, password: string): Promise<void> => {
+    const userInfo = await authApi.login({ username, password });
+    setUser(userInfo);
   };
 
-  const logout = () => {
-    localStorage.removeItem("token");
+  const logout = async (): Promise<void> => {
+    await authApi.logout();
     setUser(null);
   };
 

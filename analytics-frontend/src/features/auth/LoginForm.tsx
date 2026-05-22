@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { authApi } from "../../api/auth.api";
 import { useAuth } from "./AuthContext";
 
 export default function LoginForm() {
@@ -14,11 +13,9 @@ export default function LoginForm() {
     setLoading(true);
     setMsg(null);
     try {
-      const token = await authApi.login({ username, password });
-      login(token);
+      await login(username, password);
     } catch {
       setMsg({ text: "Invalid username or password.", ok: false });
-      localStorage.removeItem("token");
     } finally {
       setLoading(false);
     }

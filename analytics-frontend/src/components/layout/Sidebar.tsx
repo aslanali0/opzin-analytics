@@ -12,7 +12,7 @@ interface SidebarProps {
 
 export function Sidebar({ tab, setTab, openNewSale }: SidebarProps) {
   const { user, logout, isAdmin } = useAuth();
-  const username = user?.sub ?? "user";
+  const username = user?.username ?? "user";
 
   const items: { key: TabKey; label: string; icon: React.ReactNode }[] = [
     { key: "dashboard", label: "Dashboard", icon: I.home },
@@ -91,7 +91,7 @@ export function Sidebar({ tab, setTab, openNewSale }: SidebarProps) {
         <button
           className="btn btn-ghost"
           style={{ padding: "0 6px", flexShrink: 0 }}
-          onClick={logout}
+          onClick={() => { void logout(); }}
           title="Logout"
         >
           {I.arrowRight}
